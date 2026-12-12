@@ -1,0 +1,6 @@
+backend/gin-app
+backend/backend
+*.exe
+*.test
+*.out
+.DS_Store
