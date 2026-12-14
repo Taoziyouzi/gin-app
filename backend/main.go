@@ -3,12 +3,19 @@
 package main
 
 import (
+	_ "embed"
 	"log"
 	"net/http"
 	"strings"
 
 	"github.com/gin-gonic/gin"
 )
+
+// indexHTML 通过 go:embed 嵌入前端页面，随二进制一起分发，运行时不依赖文件路径。
+// 源文件保留在 frontend/index.html，此处 backend/index.html 需与其保持一致。
+//
+//go:embed index.html
+var indexHTML []byte
 
 // corsMiddleware 是一个简易的 CORS 中间件。
 // 它在响应头中写入允许跨域的来源、方法和请求头，
@@ -39,6 +46,11 @@ func main() {
 
 	// 注册 CORS 中间件，使前端能够跨域调用本服务
 	r.Use(corsMiddleware())
+
+	// 前端页面：GET / 返回嵌入的前端测试页
+	r.GET("/", func(c *gin.Context) {
+		c.Data(http.StatusOK, "text/html; charset=utf-8", indexHTML)
+	})
 
 	// 健康检查接口：GET /health -> {"status":"ok"}
 	r.GET("/health", func(c *gin.Context) {
